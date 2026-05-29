@@ -1,0 +1,392 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>DDH 小偵探｜寶寶髖關節健康互動問答</title>
+  <style>
+    :root {
+      --bg:#fff8ef;
+      --card:#ffffff;
+      --ink:#243042;
+      --muted:#5e6a75;
+      --brand:#ff8a5b;
+      --brand2:#4fb3a6;
+      --good:#1a7f64;
+      --bad:#b33a3a;
+      --line:#eadfd3;
+      --shadow:0 14px 30px rgba(42, 38, 35, .12);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin:0;
+      font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", "Microsoft JhengHei", "PingFang TC", Arial, sans-serif;
+      background:
+        radial-gradient(circle at top left, rgba(255,138,91,.22), transparent 35%),
+        radial-gradient(circle at 90% 10%, rgba(79,179,166,.20), transparent 30%),
+        var(--bg);
+      color:var(--ink);
+      line-height:1.65;
+    }
+    .wrap { max-width: 960px; margin: 0 auto; padding: 28px 18px 48px; }
+    header {
+      background: linear-gradient(135deg, #fff, #fff5ea);
+      border:1px solid var(--line);
+      border-radius:28px;
+      padding:30px;
+      box-shadow:var(--shadow);
+      position:relative;
+      overflow:hidden;
+    }
+    header:after {
+      content:"M 字腿";
+      position:absolute;
+      right:18px;
+      top:18px;
+      color:rgba(255,138,91,.18);
+      font-weight:900;
+      font-size:58px;
+      transform:rotate(8deg);
+    }
+    .tag { display:inline-block; background:#e7f7f4; color:#116b61; padding:4px 12px; border-radius:999px; font-weight:700; font-size:14px; }
+    h1 { font-size: clamp(28px, 6vw, 46px); margin: 14px 0 6px; line-height:1.15; }
+    .subtitle { color:var(--muted); max-width:720px; font-size:18px; }
+    .notice {
+      margin-top:18px;
+      padding:12px 14px;
+      border-left:5px solid var(--brand2);
+      background:#f1fffc;
+      border-radius:12px;
+      color:#33515a;
+    }
+    .panel {
+      margin-top:22px;
+      background:var(--card);
+      border:1px solid var(--line);
+      border-radius:22px;
+      padding:22px;
+      box-shadow:var(--shadow);
+    }
+    .progress {
+      height:12px;
+      background:#f2e7dc;
+      border-radius:999px;
+      overflow:hidden;
+      margin:10px 0 20px;
+    }
+    .bar { height:100%; background:linear-gradient(90deg, var(--brand), var(--brand2)); width:0; transition:.35s ease; }
+    .meta { display:flex; gap:10px; flex-wrap:wrap; color:var(--muted); font-size:15px; }
+    .pill { background:#fff1e8; color:#8a3d1e; border-radius:999px; padding:3px 10px; font-weight:700; }
+    h2 { margin:12px 0 12px; font-size:26px; }
+    .qtext { font-size:22px; font-weight:800; margin:12px 0 18px; }
+    .options { display:grid; gap:12px; margin:10px 0; }
+    button.option {
+      text-align:left;
+      width:100%;
+      border:2px solid #eadfd3;
+      border-radius:18px;
+      background:#fff;
+      padding:14px 16px;
+      font-size:17px;
+      cursor:pointer;
+      transition:.15s ease;
+      color:var(--ink);
+    }
+    button.option:hover { transform:translateY(-1px); border-color:#ffc2a8; }
+    button.option.correct { border-color:rgba(26,127,100,.55); background:#ecfff9; }
+    button.option.wrong { border-color:rgba(179,58,58,.45); background:#fff1f1; }
+    .feedback {
+      display:none;
+      margin-top:18px;
+      padding:18px;
+      border-radius:18px;
+      border:1px solid var(--line);
+      background:#fffdf9;
+    }
+    .feedback.show { display:block; }
+    .feedback h3 { margin:0 0 8px; }
+    .answer-good { color:var(--good); font-weight:900; }
+    .answer-bad { color:var(--bad); font-weight:900; }
+    .edu {
+      margin-top:10px;
+      padding:12px 14px;
+      background:#f6fbff;
+      border-left:5px solid #6aa9d9;
+      border-radius:12px;
+    }
+    .controls { display:flex; gap:12px; flex-wrap:wrap; margin-top:18px; }
+    .primary, .secondary {
+      border:0;
+      border-radius:999px;
+      padding:12px 18px;
+      font-weight:800;
+      cursor:pointer;
+      font-size:16px;
+    }
+    .primary { background:linear-gradient(90deg, var(--brand), var(--brand2)); color:#fff; }
+    .secondary { background:#f1e5d9; color:#43362d; }
+    .primary:disabled { opacity:.5; cursor:not-allowed; }
+    #result { display:none; }
+    .score {
+      font-size:42px;
+      font-weight:900;
+      color:#116b61;
+      margin:8px 0;
+    }
+    .takeaways {
+      display:grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap:14px;
+      margin-top:14px;
+    }
+    .takeaway {
+      border:1px solid var(--line);
+      border-radius:18px;
+      padding:16px;
+      background:#fffdf9;
+    }
+    footer {
+      margin-top:24px;
+      color:#5e6a75;
+      font-size:14px;
+    }
+    footer a { color:#116b61; }
+    .qr-note {
+      border:2px dashed #ffc2a8;
+      border-radius:20px;
+      padding:16px;
+      background:#fff;
+      margin-top:18px;
+    }
+    @media print {
+      body { background:#fff; }
+      header, .panel { box-shadow:none; }
+      .controls, .progress { display:none; }
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header>
+      <span class="tag">DDH 發展性髖關節發育不良｜親子衛教互動版</span>
+      <h1>DDH 小偵探：寶寶髖關節健康闖關</h1>
+      <p class="subtitle">掃描 QR code 後完成 10 題小測驗。每題答完會立即看到答案解析與照護重點，幫助照顧者記住「早檢查、髖友善、正確照護」。</p>
+      <div class="notice">本互動內容用於衛教與提醒，不能取代兒科、兒童骨科或醫師診斷。若寶寶屬高風險或有疑似症狀，請依醫療院所建議接受評估。</div>
+      <div class="qr-note"><strong>QR code 使用：</strong>將本 HTML 上傳至院內網站、Google Sites、Notion、GitHub Pages 或其他公開網頁後，把公開網址轉成 QR code，貼在海報、病房或門診衛教單上。</div>
+    </header>
+
+    <section class="panel" id="quiz">
+      <div class="meta">
+        <span class="pill" id="topicPill">主題</span>
+        <span id="countText">第 1 / 10 題</span>
+      </div>
+      <div class="progress"><div class="bar" id="bar"></div></div>
+      <h2 id="topic"></h2>
+      <div class="qtext" id="questionText"></div>
+      <div class="options" id="options"></div>
+      <div class="feedback" id="feedback"></div>
+      <div class="controls">
+        <button class="primary" id="nextBtn" disabled>下一題</button>
+        <button class="secondary" id="restartBtn">重新開始</button>
+      </div>
+    </section>
+
+    <section class="panel" id="result">
+      <span class="tag">闖關完成</span>
+      <h2>你已經是「髖關節小守護者」！</h2>
+      <div class="score" id="score"></div>
+      <p id="scoreMsg"></p>
+      <div class="takeaways">
+        <div class="takeaway"><strong>1. DDH 常不痛</strong><br>嬰兒可能沒有明顯疼痛，照顧者要留意換尿布、踢腳、腿長、爬行與走路狀況。</div>
+        <div class="takeaway"><strong>2. 高風險要早檢查</strong><br>女嬰、臀位、家族史、第一胎、羊水少或包太緊，都應提高警覺並依醫囑評估。</div>
+        <div class="takeaway"><strong>3. 髖友善是 M 字腿</strong><br>包巾、揹巾、抱姿都避免把腿拉直併攏；讓髖與膝能彎曲、外展與活動。</div>
+        <div class="takeaway"><strong>4. 治療要跟著團隊走</strong><br>若需吊帶或支架，請按時回診，不自行調整或停用。</div>
+      </div>
+      <div class="controls">
+        <button class="primary" onclick="restart()">再玩一次</button>
+        <button class="secondary" onclick="window.print()">列印衛教小卡</button>
+      </div>
+    </section>
+
+    <footer>
+      <strong>參考資料：</strong>
+      <ol>
+        <li>臺大醫院健康電子報：關於新生兒髖關節超音波檢查。</li>
+        <li>AAOS OrthoInfo: Developmental Dysplasia of the Hip (DDH)。</li>
+        <li>NHS: Developmental dysplasia of the hip。</li>
+        <li>Mayo Clinic: Hip dysplasia — symptoms, causes, diagnosis and treatment。</li>
+        <li>International Hip Dysplasia Institute: Hip-Healthy Swaddling。</li>
+        <li>Johns Hopkins Medicine: Pavlik Harness Treatment for Children。</li>
+      </ol>
+    </footer>
+  </main>
+
+<script>
+const questions = [
+  {
+    topic: "1. 症狀",
+    q: "寶寶不會喊「髖關節怪怪的」，照顧者最該留意哪一種情況？",
+    options: ["換尿布時一邊大腿比較打不開，或雙腿活動明顯不對稱", "每天打嗝 1～2 次", "睡覺時手舉高", "喝奶後偶爾溢奶"],
+    answer: 0,
+    edu: "DDH 在嬰兒期常不痛，可能出現髖部聲響、雙腿活動不一、腿長不同、爬行拖一腳或開始走路後跛行。單一表現不等於確診，但應提醒家長回診評估。"
+  },
+  {
+    topic: "2. 高風險族群",
+    q: "哪一組寶寶比較需要提高 DDH 警覺？",
+    options: ["女嬰、臀位、第一胎、羊水少或有 DDH 家族史", "頭髮很多的寶寶", "出生時哭聲很大", "喜歡吸手手"],
+    answer: 0,
+    edu: "女嬰、臀位、家族史、第一胎、羊水少等都是常見風險因素。高風險不代表一定有 DDH，但代表更需要按醫囑接受檢查。"
+  },
+  {
+    topic: "3. 診斷方式",
+    q: "早期懷疑 DDH 時，最可靠的做法是什麼？",
+    options: ["只看大腿紋路，對稱就沒事", "由醫護理學檢查，必要時安排髖關節超音波；較大孩子可能用 X 光", "在家用手機拍照判斷", "等到會走路再說"],
+    answer: 1,
+    edu: "新生兒可透過理學檢查與髖關節超音波評估。超音波無輻射、可看靜態與動態結構；較大嬰幼兒因骨化較明顯，醫師可能改以 X 光評估。"
+  },
+  {
+    topic: "4. 治療方式",
+    q: "嬰兒早期 DDH 常見的非手術治療是？",
+    options: ["Pavlik 吊帶或髖外展支架，由專業人員調整", "每天大力拉直雙腿", "自行買彈性繃帶把腿綁緊", "只擦藥膏就好"],
+    answer: 0,
+    edu: "早期常使用 Pavlik 吊帶或類似支架，讓髖關節維持較適合發育的位置。吊帶位置與鬆緊需由專業團隊調整，不建議自行更改。"
+  },
+  {
+    topic: "5. 為什麼需要盡早檢查",
+    q: "為什麼 DDH 要盡早檢查？",
+    options: ["越早發現，越有機會用較簡單、非手術方式處理", "越晚看越容易自己好", "因為超音波會讓骨頭長更快", "只是為了拿衛教單"],
+    answer: 0,
+    edu: "早期診斷通常治療較簡單、效果較好；延誤發現可能需要徒手復位、石膏固定，甚至手術。"
+  },
+  {
+    topic: "6. 髖友善姿勢",
+    q: "哪一種包巾／抱姿最髖友善？",
+    options: ["雙腿可彎曲、外展，像 M 字腿或青蛙腿", "把寶寶雙腿拉直、併攏、綁緊", "只要包很緊就代表安全", "讓雙腿長時間垂直向下夾住"],
+    answer: 0,
+    edu: "髖友善的重點是讓髖與膝能自然彎曲、外展並保有活動空間。避免把雙腿長時間拉直併攏。"
+  },
+  {
+    topic: "7. 衛教相關資訊",
+    q: "看到網路上有人說「不用檢查，我家寶寶自己好了」，最好的反應是？",
+    options: ["照網友說法，不用看醫師", "把問題記下來，向兒科、兒童骨科或可信醫療衛教來源確認", "買偏方按摩油", "等到小學再處理"],
+    answer: 1,
+    edu: "每位寶寶的髖關節成熟度、穩定度與風險不同。衛教資訊可幫助理解，但檢查與治療計畫仍要由專業醫療團隊評估。"
+  },
+  {
+    topic: "8. 正確照護觀念",
+    q: "若寶寶正在穿 Pavlik 吊帶或支架，照顧者應該怎麼做？",
+    options: ["覺得勒就自己調鬆或拆掉", "依醫囑穿戴與回診，保持皮膚清潔乾燥，異常時聯絡醫療團隊", "洗澡時順便把腿拉直活動", "穿一天休三天比較舒服"],
+    answer: 1,
+    edu: "吊帶治療需要正確位置與追蹤調整。請依醫囑穿戴、換尿布與清潔；若有皮膚破損、腳色溫改變、活動明顯異常等情況，應回診或聯絡醫療團隊。"
+  },
+  {
+    topic: "9. 常見錯誤觀念",
+    q: "哪一句是 DDH 的常見錯誤觀念？",
+    options: ["嬰兒不痛、也會踢腳，所以一定沒問題", "高風險寶寶即使外觀看起來正常，也可能需要檢查", "包巾不能把雙腿長時間拉直併攏", "延遲診斷可能讓治療更複雜"],
+    answer: 0,
+    edu: "DDH 在嬰兒期不一定痛，也不一定容易由外觀發現。能踢腳不代表髖關節一定穩定；疑似或高風險仍要依醫囑評估。"
+  },
+  {
+    topic: "10. 延誤治療之後果",
+    q: "DDH 若延誤發現或治療，可能造成什麼影響？",
+    options: ["跛行、長短腳、髖部疼痛、早期退化，或需要更侵入性治療", "一定會讓寶寶比較高", "只會影響牙齒", "沒有任何影響"],
+    answer: 0,
+    edu: "未及時處理的 DDH 可能影響步態與功能，長大後也可能增加疼痛、軟骨損傷或退化性關節炎風險。"
+  }
+];
+
+let index = 0;
+let score = 0;
+let answered = false;
+
+const topic = document.getElementById('topic');
+const topicPill = document.getElementById('topicPill');
+const countText = document.getElementById('countText');
+const bar = document.getElementById('bar');
+const questionText = document.getElementById('questionText');
+const optionsEl = document.getElementById('options');
+const feedback = document.getElementById('feedback');
+const nextBtn = document.getElementById('nextBtn');
+const restartBtn = document.getElementById('restartBtn');
+
+function render() {
+  answered = false;
+  const item = questions[index];
+  topic.textContent = item.topic;
+  topicPill.textContent = item.topic;
+  countText.textContent = `第 ${index + 1} / ${questions.length} 題`;
+  bar.style.width = `${(index) / questions.length * 100}%`;
+  questionText.textContent = item.q;
+  optionsEl.innerHTML = '';
+  feedback.className = 'feedback';
+  feedback.innerHTML = '';
+  nextBtn.disabled = true;
+  nextBtn.textContent = index === questions.length - 1 ? '看成果' : '下一題';
+
+  item.options.forEach((op, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'option';
+    btn.textContent = `${String.fromCharCode(65+i)}. ${op}`;
+    btn.onclick = () => choose(i, btn);
+    optionsEl.appendChild(btn);
+  });
+}
+
+function choose(i) {
+  if (answered) return;
+  answered = true;
+  const item = questions[index];
+  const buttons = [...document.querySelectorAll('button.option')];
+
+  buttons.forEach((b, idx) => {
+    b.disabled = true;
+    if (idx === item.answer) b.classList.add('correct');
+    if (idx === i && i !== item.answer) b.classList.add('wrong');
+  });
+
+  if (i === item.answer) score++;
+  const correctText = item.options[item.answer];
+  feedback.innerHTML = `
+    <h3>${i === item.answer ? '<span class="answer-good">答對了！</span> 髖關節偵探加 1 分' : '<span class="answer-bad">差一點！</span> 正確答案是：' + correctText}</h3>
+    <div class="edu"><strong>衛教重點：</strong>${item.edu}</div>
+  `;
+  feedback.classList.add('show');
+  nextBtn.disabled = false;
+  bar.style.width = `${(index + 1) / questions.length * 100}%`;
+}
+
+function next() {
+  if (index < questions.length - 1) {
+    index++;
+    render();
+  } else {
+    showResult();
+  }
+}
+
+function showResult() {
+  document.getElementById('quiz').style.display = 'none';
+  document.getElementById('result').style.display = 'block';
+  document.getElementById('score').textContent = `${score} / ${questions.length}`;
+  const msg = score >= 8
+    ? "很棒！你已掌握 DDH 衛教核心：早檢查、髖友善、遵醫囑。"
+    : score >= 5
+    ? "不錯！再複習高風險族群、超音波檢查與吊帶照護，就更完整。"
+    : "建議重新闖關一次，特別留意症狀、高風險、診斷與髖友善姿勢。";
+  document.getElementById('scoreMsg').textContent = msg;
+}
+
+function restart() {
+  index = 0;
+  score = 0;
+  document.getElementById('quiz').style.display = 'block';
+  document.getElementById('result').style.display = 'none';
+  render();
+}
+
+nextBtn.addEventListener('click', next);
+restartBtn.addEventListener('click', restart);
+render();
+</script>
+</body>
+</html>
